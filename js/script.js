@@ -653,9 +653,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderEvents(eventData) {
-    const notice = $("[data-events-notice]");
-    if (notice && eventData?.notice) notice.textContent = eventData.notice;
-
     const preview = $("[data-event-preview]");
     const publishedEvents = (eventData?.events || []).filter(isPublished);
     if (preview) {
@@ -664,29 +661,27 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const filters = $("[data-event-filters]");
-    const lists = $$("[data-event-list]");
-    if (!filters || !lists.length) return;
+    const list = $("[data-event-list]");
+    if (!filters || !list) return;
     const categories = ["Todas", ...new Set(publishedEvents.map((event) => event.category))];
     let active = "Todas";
-    const drawFilters = () => {
-      filters.innerHTML = categories.map((category) => `<button class="filter-pill${category === active ? " is-active" : ""}" type="button" data-filter="${escapeHtml(category)}">${escapeHtml(category)}</button>`).join("");
-    };
-    const drawLists = () => {
-      lists.forEach((list) => {
-        const status = list.dataset.eventList;
-        const events = publishedEvents.filter((event) => event.status === status && (active === "Todas" || event.category === active));
-        list.innerHTML = events.map((event) => eventMarkup(event)).join("") || '<div class="empty-state"><strong>Sin eventos por ahora</strong><p>Publicaremos aquí las actividades cuando estén confirmadas.</p></div>';
-      });
+    filters.innerHTML = categories.map((category, index) => `<button class="filter-pill${index === 0 ? " is-active" : ""}" type="button" data-filter="${escapeHtml(category)}" aria-pressed="${index === 0}">${escapeHtml(category)}</button>`).join("");
+    const drawList = () => {
+      const events = active === "Todas" ? publishedEvents : publishedEvents.filter((event) => event.category === active);
+      list.innerHTML = events.map(eventMarkup).join("") || '<div class="empty-state"><strong>Sin eventos publicados</strong></div>';
     };
     filters.addEventListener("click", (event) => {
       const button = event.target.closest("[data-filter]");
       if (!button) return;
       active = button.dataset.filter;
-      drawFilters();
-      drawLists();
+      filters.querySelectorAll("[data-filter]").forEach((filter) => {
+        const selected = filter === button;
+        filter.classList.toggle("is-active", selected);
+        filter.setAttribute("aria-pressed", selected);
+      });
+      drawList();
     });
-    drawFilters();
-    drawLists();
+    drawList();
   }
 
   function miniEventMarkup(event) {
@@ -705,7 +700,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <img src="${escapeHtml(event.image)}" alt="${escapeHtml(event.title)}" loading="lazy">
         <div>
           <div class="event-meta"><span>${escapeHtml(event.category)}</span><span>${escapeHtml(event.date)}</span><span>${escapeHtml(event.time)}</span></div>
-          <h4>${escapeHtml(event.title)}</h4>
+          <h3>${escapeHtml(event.title)}</h3>
           <p>${escapeHtml(event.description)}</p>
           <p><strong>Lugar:</strong> ${escapeHtml(event.place)} · <strong>Ponente:</strong> ${escapeHtml(event.speaker)}</p>
           <p><strong>Organiza:</strong> ${escapeHtml(event.organizer)}</p>
