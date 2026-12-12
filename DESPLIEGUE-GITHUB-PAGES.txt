@@ -1,29 +1,36 @@
-CEFUNT · DESPLIEGUE FINAL
+CEFUNT · DESPLIEGUE EN GITHUB PAGES
 
-Dominio principal: https://cefunt.lat
+URL pública: https://fisica-unt.github.io/cefunt-website/
+Repositorio: fisica-unt/cefunt-website
 
-GitHub Pages
-1. Sube TODO el contenido de esta carpeta a la raíz del repositorio.
-2. Settings > Pages > Custom domain: cefunt.lat
-3. Activa Enforce HTTPS cuando GitHub lo permita.
-4. El archivo CNAME ya contiene cefunt.lat.
+Migración
+1. Fusiona el pull request y comprueba que Settings > Pages publique desde main y /(root).
+2. Retira el dominio anterior de Settings > Pages > Custom domain si todavía figura allí.
+3. Comprueba la URL pública y una ruta interna antes de redirigir tráfico.
+4. Si se conserva el control de cefunt.lat, configura una redirección HTTP permanente
+   en su proveedor hacia la nueva URL. Conserva la ruta y la consulta, por ejemplo
+   /eventos/?filtro=talleres → /cefunt-website/eventos/?filtro=talleres.
+   La redirección requiere un servicio HTTP en el dominio anterior.
 
-DNS para el dominio raíz (@), según GitHub Pages:
-A 185.199.108.153
-A 185.199.109.153
-A 185.199.110.153
-A 185.199.111.153
+La URL de robots.txt del repositorio queda bajo /cefunt-website/. Los rastreadores
+buscan robots.txt en la raíz del host. Envía el sitemap directamente a Search
+Console y conserva las etiquetas noindex de las páginas administrativas.
 
-Para www, puedes crear un CNAME hacia TU-USUARIO.github.io y dejar que GitHub redirija al dominio principal.
+Subdominio institucional de unitru.edu.pe
+1. Solicita a la UNT el nombre definitivo y un registro CNAME de DNS que apunte
+   a fisica-unt.github.io, sin añadir /cefunt-website/.
+2. Verifica el dominio en GitHub y configura el nombre definitivo en Settings >
+   Pages > Custom domain. Activa Enforce HTTPS cuando GitHub lo permita.
+3. Actualiza las URL absolutas de los metadatos HTML, sitemap.xml y robots.txt.
+   Cambia el prefijo /cefunt-website/ por / en 404.html y robots.txt. Las demás
+   páginas usan rutas relativas y el JavaScript resuelve los datos desde su archivo.
+4. Revisa de nuevo la configuración de Supabase Auth y los enlaces publicados.
 
-Rutas limpias:
-/academico/
-/carrera/
-/malla/
-/biblioteca/
-/admin-silabos/
-
-Supabase:
-- La publishable key puede estar en el frontend.
-- Nunca publiques service_role/secret keys.
-- setup.sql y add-elective-support.sql son archivos de configuración; NO se ejecutan automáticamente en GitHub.
+Supabase
+- El sitio conserva el mismo proyecto, clave pública, tablas y buckets.
+- En Authentication > URL Configuration, revisa Site URL y las URL permitidas
+  para invitaciones, recuperación u otros flujos con redirección. Si usan el
+  dominio anterior, actualízalas a la nueva URL y a las rutas concretas del flujo.
+  El acceso actual al panel usa correo y contraseña sin redirección externa.
+- Mantén las claves privadas en el servidor. Los archivos SQL solo se ejecutan
+  manualmente en Supabase cuando se necesita configurar el proyecto.
