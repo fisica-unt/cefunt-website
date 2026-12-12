@@ -1,5 +1,5 @@
 User-agent: *
-Allow: /
-Disallow: /admin-silabos/
+Allow: /cefunt-website/
+Disallow: /cefunt-website/admin-silabos/
 
-Sitemap: https://cefunt.lat/sitemap.xml
+Sitemap: https://fisica-unt.github.io/cefunt-website/sitemap.xml

@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     .map((year) => `<option value="${year}">${year}</option>`).join("");
 
   try {
-    const response = await fetch("/data/courses.json");
+    const response = await fetch("../data/courses.json");
     const data = await response.json();
     const rawCourses = (data.cycles || []).flatMap((cycle) =>
       (cycle.courses || []).map((course) => ({ ...course, cycle: cycle.cycle }))

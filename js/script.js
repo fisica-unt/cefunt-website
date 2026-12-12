@@ -1,3 +1,5 @@
+const cefuntSiteRoot = new URL("../", document.currentScript.src);
+
 document.addEventListener("DOMContentLoaded", () => {
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
@@ -12,6 +14,10 @@ document.addEventListener("DOMContentLoaded", () => {
   })[char]);
 
   const isRealUrl = (url) => url && url !== "#";
+  // Los JSON guardan las rutas internas desde la raíz del sitio.
+  const siteUrl = (url) => /^\/(?!\/)/.test(url)
+    ? new URL(url.slice(1), cefuntSiteRoot).href
+    : url;
 
   // Las páginas principales del sitio se navegan en la misma pestaña.
   // Todo recurso/documento/enlace externo se abre en una pestaña nueva.
@@ -30,9 +36,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!isRealUrl(url) || url.startsWith("#")) return false;
 
     try {
-      const parsed = new URL(url, window.location.href);
+      const parsed = new URL(siteUrl(url), window.location.href);
       const isSameSite = parsed.origin === window.location.origin;
-      const cleanPath = parsed.pathname.replace(/\/+$/, "") || "/";
+      const path = parsed.pathname.startsWith(cefuntSiteRoot.pathname)
+        ? "/" + parsed.pathname.slice(cefuntSiteRoot.pathname.length)
+        : parsed.pathname;
+      const cleanPath = path.replace(/\/+$/, "") || "/";
 
       // Las rutas internas limpias permanecen en la misma pestaña.
       if (isSameSite && (mainSitePages.has(cleanPath) || !cleanPath.split("/").pop().includes("."))) return false;
@@ -47,7 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ? ' target="_blank" rel="noopener noreferrer"'
     : "";
 
-  const safeHref = (url) => isRealUrl(url) ? escapeHtml(url) : "#";
+  const safeHref = (url) => isRealUrl(url) ? escapeHtml(siteUrl(url)) : "#";
   const placeholderAttrs = (url) => isRealUrl(url) ? "" : ' aria-disabled="true" data-placeholder-link';
   const isPublished = (item) => item?.published !== false;
 
@@ -197,7 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const loadJson = async (url) => {
-    const response = await fetch(url);
+    const response = await fetch(siteUrl(url));
     if (!response.ok) throw new Error(`No se pudo cargar ${url}`);
     return response.json();
   };
@@ -336,7 +345,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ${bibliographyMarkup}
         <div class="course-actions">
           <a class="button button-primary" href="${safeHref(curriculumUrl)}" target="_blank" rel="noopener">Ver currículo 2018 <span aria-hidden="true">↗</span></a>
-          <a class="button button-secondary" href="/biblioteca/">Ir a Biblioteca <span aria-hidden="true">↗</span></a>
+          <a class="button button-secondary" href="${safeHref("/biblioteca/")}">Ir a Biblioteca <span aria-hidden="true">↗</span></a>
         </div>
       `;
 
@@ -472,7 +481,7 @@ document.addEventListener("DOMContentLoaded", () => {
               </div>`).join("")}
           </div>` : `
           <p class="syllabus-empty">Sílabo aún no disponible.</p>
-          <div class="card-actions"><a class="mini-button" href="/enviar-silabo/?course=${encodeURIComponent(course.submissionCourseId)}${course.electiveName ? `&elective=${encodeURIComponent(course.electiveName)}` : ""}">Aportar este sílabo</a></div>`;
+          <div class="card-actions"><a class="mini-button" href="${safeHref(`/enviar-silabo/?course=${encodeURIComponent(course.submissionCourseId)}${course.electiveName ? `&elective=${encodeURIComponent(course.electiveName)}` : ""}`)}">Aportar este sílabo</a></div>`;
 
         const cycleLabel = course.cycles.length === 1
           ? `Ciclo ${escapeHtml(course.cycles[0])}`
@@ -697,7 +706,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function eventMarkup(event) {
     return `
       <article class="event-card">
-        <img src="${escapeHtml(event.image)}" alt="${escapeHtml(event.title)}" loading="lazy">
+        <img src="${escapeHtml(siteUrl(event.image))}" alt="${escapeHtml(event.title)}" loading="lazy">
         <div>
           <div class="event-meta"><span>${escapeHtml(event.category)}</span><span>${escapeHtml(event.date)}</span><span>${escapeHtml(event.time)}</span></div>
           <h3>${escapeHtml(event.title)}</h3>
@@ -778,7 +787,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function facultyMarkup(person) {
     return `
       <article class="faculty-card">
-        <img class="faculty-photo" src="${escapeHtml(person.photo)}" alt="" loading="lazy">
+        <img class="faculty-photo" src="${escapeHtml(siteUrl(person.photo))}" alt="" loading="lazy">
         <div>
           <span class="card-kicker">${escapeHtml(person.area)} · ${escapeHtml(person.status)}</span>
           <h3>${escapeHtml(person.name)}</h3>

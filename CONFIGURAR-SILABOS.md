@@ -71,17 +71,17 @@ python -m http.server 8000
 
 Luego abre:
 
-- `http://localhost:8000/academico.html`
-- `http://localhost:8000/enviar-silabo.html`
-- `http://localhost:8000/admin-silabos.html`
+- `http://localhost:8000/academico/`
+- `http://localhost:8000/enviar-silabo/`
+- `http://localhost:8000/admin-silabos/`
 
 Prueba en este orden:
 
-1. Enviar un PDF desde `enviar-silabo.html`.
-2. Entrar a `admin-silabos.html` con el usuario administrador.
+1. Enviar un PDF desde `/enviar-silabo/`.
+2. Entrar a `/admin-silabos/` con el usuario administrador.
 3. Pulsar **Ver PDF** para revisarlo.
 4. Pulsar **Aprobar y publicar**.
-5. Volver a `academico.html`: el sílabo debe aparecer como **Verificado** y con sus enlaces.
+5. Volver a `/academico/`: el sílabo debe aparecer como **Verificado** y con sus enlaces.
 
 ## Flujo implementado
 
